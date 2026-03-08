@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chatty</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; margin: 0; }
+        #chat-box { flex: 1; overflow-y: auto; padding: 20px; background: #f0f0f0; }
+        .msg { margin-bottom: 10px; padding: 8px; border-radius: 5px; background: white; width: fit-content; }
+        .my-msg { background: #dcf8c6; align-self: flex-end; margin-left: auto; }
+        #input-area { display: flex; padding: 10px; border-top: 1px solid #ccc; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        button { margin-left: 5px; padding: 10px; background: #075e54; color: white; border: none; }
+    </style>
+</head>
+<body>
+
+    <div id="chat-box"></div>
+
+    <div id="input-area">
+        <input type="text" id="messageInput" placeholder="Ketik pesan...">
+        <button onclick="sendMessage()">Kirim</button>
+    </div>
+
+    <!-- Hubungkan ke Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore.js";
+
+        // TEMPELKAN FIREBASE CONFIG KAMU DI SINI
+        const firebaseConfig = {
+            apiKey: "AIzaSyBywJ-DGPIgkVk_pjsC4yqdjDqvNcCGRug",
+            authDomain: "chatty-52943.firebaseapp.com",
+            projectId: "chatty-52943",
+            storageBucket: "chatty-52943.firebasestorage.app",
+            messagingSenderId: "1068585689908",
+            appId: "1:1068585689908:web:05726f1338f866d9647b61"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const colRef = collection(db, "messages");
+
+        // Fungsi Kirim Pesan
+        window.sendMessage = async () => {
+            const input = document.getElementById("messageInput");
+            if (input.value.trim() !== "") {
+                await addDoc(colRef, {
+                    text: input.value,
+                    createdAt: serverTimestamp(),
+                    user: "User1" // Ganti dengan sistem login nanti
+                });
+                input.value = "";
+            }
+        };
+
+        // Baca Pesan Secara Real-time
+        const q = query(colRef, orderBy("createdAt"));
+        onSnapshot(q, (snapshot) => {
+            const chatBox = document.getElementById("chat-box");
+            chatBox.innerHTML = "";
+            snapshot.docs.forEach(doc => {
+                const data = doc.data();
+                const div = document.createElement("div");
+                div.classList.add("msg");
+                div.textContent = data.text;
+                chatBox.appendChild(div);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+    </script>
+</body>
+</html>
